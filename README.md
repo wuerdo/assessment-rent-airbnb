@@ -1,99 +1,94 @@
-# RevoData's Technical Assessment
+# Amsterdam Rental Market Investment Analysis
 
-## Introduction
+## Project Overview
 
-This project provides an opportunity to demonstrate your expertise in data engineering using a real-world dataset.
+The objective of this project is to identify investment opportunities in Amsterdam's residential property market by comparing the revenue potential of two rental strategies:
 
-Imagine yourself as a successful (and rich) data engineer seeking to reinvest your earnings in Amsterdam's property market for passive income. Your objective is to purchase houses and apartments, which you plan to lease either through long-term agreements on Kamernet or short-term listings on Airbnb.
+- **Long-term letting:** Renting accommodation through Kamernet.
+- **Short-term letting:** Renting accommodation through Airbnb.
 
-As a skilled data engineer, you have already collected a dataset containing house locations and nightly prices from Airbnb and a second dataset from Kamernet.
+The analysis aims to identify attractive Amsterdam postcodes and determine which rental strategy offers higher potential gross revenue for different property types and bedroom configurations.
 
-### Goal of the Assessment
+The intended use is to provide an initial benchmark for evaluating actual property investment opportunities. For example, an investor considering purchasing a two-bedroom apartment in a particular Amsterdam postcode can use the estimated rental revenue for comparable properties to assess its potential earning capacity.
 
-The aim is to identify postcodes with investment potential and determine whether renting properties long-term through Kamernet or via Airbnb would be more profitable.
+## Analytical Approach
 
-## Product Development
+The project combines two datasets with different levels of detail and different rental business models.
 
-If you are applying for a non-engineering position:
+Airbnb provides information about short-term accommodation and advertised nightly rates, while Kamernet provides information about long-term rental listings and advertised monthly rents.
 
-- Create a conceptual design of how the implementation looks like (either components or process)
-- Create a business case
-- Create a roadmap with milestones how you would deliver this implementation with a team of engineers
-- Create a storyline based on the above input to convince the customer to invest
+The datasets were cleaned and standardized to enable comparison across three accommodation categories:
 
-## Engineering Deliverables
+- Entire home/apt
+- Private room
+- Shared room
 
-If you are applying for an engineering role, you must at minimum build one or more data pipelines that:
+Bedroom counts and geographic information were also standardized to support comparisons across comparable market segments.
 
-- Ingest rental data scraped from Kamernet (`./data/rentals.json`)
-- Ingest data from Airbnb (`./data/airbnb.csv`)
-- Clean both datasets
-- Identify and address any missing or improper data by designing (and implementing if time permits) a backfill
-strategy
-- Calculate potential revenue per property and per postal code for both rental and Airbnb sources
-- Follow the principles of the [Medallion Architecture](https://www.databricks.com/glossary/medallion-architecture#:~:text=A%20medallion%20architecture%20is%20a%20data%20design%20pattern,%28from%20Bronze%20%E2%87%92%20Silver%20%E2%87%92%20Gold%20layer%20tables%29.)
+The analysis focuses exclusively on listings located within Amsterdam and covers all postcodes for which listing data is available.
 
-The following deliverables are expected as part of the project:
+## Data Architecture
 
-- Exploratory notebooks with data validation checks (placed in the `./scratch` folder)
-- Notebooks containing your pipeline implementation (located in the `./notebooks` folder)
-- Libraries or buildable packages for your pipeline (stored in `./src/<package_name>`)
-- Unit tests for your pipeline (included in the `./tests` folder)
-- Documentation for your pipeline (documented in the `README` and `./docs` folders) - **explain the why, not the how**
-- Export of datasets produced by your pipeline, formatted as Parquet files (placed in `./data/output`)
-- Pipeline job configurations (included in the `./resources` folder)
+The project follows the Medallion Architecture:
 
-We strongly recommend using Databricks. You can set up a [free trial for professional use following Express Setup](https://signup.databricks.com/) or [Databricks Free Edition](https://www.databricks.com/learn/free-edition). If you have a strong reason to use another tool, such as a local PySpark instance or a cloud service, you may do so, but please explain your reasoning.
-Please prioritise completing the minimum requirements listed above before attempting any stretch goals.
+| Layer | Purpose |
+|---|---|
+| Bronze | Preserve the original source datasets and geographic reference data. |
+| Silver | Clean, standardize and enrich the datasets, addressing data quality issues and making the two sources more comparable. |
+| Gold | Produce Amsterdam-specific, analysis-ready datasets for individual listings and aggregated revenue analysis. |
 
-### Additional guidance for Technical Instructor applicants
+Airbnb listings required geographic enrichment using postcode boundaries from `post_codes.geojson`. Listing coordinates were used to determine the corresponding Dutch postcodes.
 
-We don't expect the same level of engineering depth or polish as we would from a dedicated Data Engineer, but you should demonstrate a solid technical foundation, a working understanding of data pipelines, and the ability to explain your implementation choices and reasoning. Focus on delivering a complete, understandable solution that addresses the core business question rather than spending time on optional extras.
+Kamernet already contained postcode information.
 
-Save everything in a private Git repository and share it with us. Deliver a clean repository: remove any redundant files, replace our README with your own, and provide clear instructions for building and running your project. If unsure how to structure your repository, we recommend starting with our [RevoData Declarative Automation Bundle Templates](https://github.com/revodatanl/revo-dabs). We expect you to spend 3-4 hours on the assessment, so apply your best judgment when prioritizing tasks.
+## Analytical Outputs
 
-### Stretch Goals
+The project produces datasets at two levels of detail:
 
-Following are a number of stretch goals of increasing difficulty that will give us an idea of how far you can go. We **do not expect** that you will be able to achieve all of these in the given time, so pick and choose whatever suits you best. It is preferable to focus on a complete and high-quality initial assessment rather than getting lost achieving these goals.
+**1. Individual listings**
 
-#### Level 1 / Engineer
+Separate Gold datasets for Airbnb and Kamernet, retaining individual listing characteristics and estimated monthly revenue.
 
-- [ ] Build a CI/CD pipeline that deploys your data pipeline
-- [ ] Run tests in your CI/CD pipeline
-- [ ] Use pre-commit hooks to ensure code quality
+**2. Aggregated market segments**
 
-#### Level 2 / Artist
+Average potential monthly revenue grouped by:
 
-- [ ] Build a visualization or dashboard displaying potential revenue per postcode (rental and Airbnb)
-- [ ] Create diagrams of the data flows and of your CI/CD pipeline
+- Amsterdam postcode
+- Number of bedrooms
+- Accommodation type
 
-### BONUS
+These outputs enable comparisons between long-term and short-term rental strategies across comparable property segments.
 
-#### Level 3 / Future-Proof
+**3. Geographic visualization**
 
-- [ ] Use Lakeflow Spark Declarative Pipelines (SDP) to build your pipelines
-- [ ] Use expectations (if using SDP) or another framework (if not), to ensure data quality
-- [ ] Deploy your pipeline using Declarative Automation Bundles
+A map-based visualization illustrates how potential rental revenue varies across Amsterdam postcodes, accommodation categories and bedroom counts. It provides a geographic perspective on the relative earning potential of different areas and rental strategies.
 
-#### Level 4 / over 9000
+## Revenue Estimation
 
-- [ ] Load the data from `rentals.json` one record at a time with streaming ingestion
-- [ ] Update the gold layer table(s) in real time as new streaming data arrives
+The analysis focuses on potential gross rental revenue rather than net investment returns.
 
-#### Level 5 / 10x Developer
+Kamernet uses advertised monthly rental prices as the basis for monthly revenue estimates.
 
-- [ ] Use the `./data/geo/post_codes.geojson` geographic dataset to enrich the Airbnb data with missing postcodes
-- [ ] - or - Query an external API such as [public.opendatasoft.com](https://public.opendatasoft.com/explore/dataset/georef-netherlands-postcode-pc4/api/) to fill in the missing postcodes using a UDF
-- [ ] Use the `./data/geo/amsterdam_areas.geojson` geographic dataset for your visualization
+Airbnb uses estimated daily revenue multiplied by 30 to calculate potential monthly revenue.
 
-## Review
+Both approaches assume effectively continuous occupancy. This assumption is more plausible for long-term rentals, where tenancy agreements generally result in fewer vacancy periods. For Airbnb, it represents a theoretical full-occupancy scenario rather than a realistic forecast of realized revenue.
 
-Once you have completed this project, we will review it together. We are paying special attention to what you did or how you approached the pipeline logic and the challenges you addressed when issues arose. With the data provided, we expect some challenges, so we encourage creative workarounds and proactive measures.
+## Limitations
 
-As a note on using AI tools (ChatGPT, Copilot, etc.), we encourage you to use these tools to enhance your productivity. However, please remember that you are 100% responsible for the code you submit. You need to be able to explain how the code works and discuss the pros and cons of your implementations.
+The datasets provide a useful basis for comparing rental revenue potential, but they are insufficient to establish the overall profitability of a property investment.
 
-We also require you to submit a (Markdown) export of the AI tool session conversation(s) that you conducted while completing this assignment, to better understand your working process.
+Key limitations include:
 
-Please do **not** use AI assistants in any way during the interview. We want to assess your technical skills, problem-solving abilities, and communication skills. Additionally, we want to evaluate your ability to clearly and concisely explain your thoughts.
+- **Occupancy:** Airbnb revenue is calculated under a full-occupancy assumption. Actual earnings depend on booking rates, seasonality, management quality and pricing strategy.
+- **Operating costs:** Taxes, maintenance, cleaning, platform commissions and other fixed and variable costs are not fully represented. Kamernet provides more cost information, but it is still incomplete.
+- **Acquisition costs:** Property purchase prices are unavailable, preventing reliable calculations of investment yield or return on investment.
+- **Source comparability:** Airbnb and Kamernet provide different levels of detail. Standardization improves comparability but cannot eliminate all differences between the underlying datasets.
+- **Bedroom estimates:** Kamernet bedroom counts are inferred from floor area rather than verified bedroom information.
 
-**Good luck, and see you on the other side!**
+Consequently, the results should be interpreted as indicative gross revenue benchmarks for market screening, not as definitive investment recommendations or profitability forecasts.
+
+## Conclusion
+
+The project provides a structured comparison of the earning potential of long-term and short-term rental strategies across Amsterdam.
+
+By combining individual listings, postcode-level revenue benchmarks and geographic visualization, it offers a starting point for identifying promising market segments and evaluating actual property opportunities once acquisition prices and more detailed operating cost information become available.
