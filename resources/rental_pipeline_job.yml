@@ -2,6 +2,7 @@ resources:
   jobs:
     rental_pipeline:
       name: rental-analytics-pipeline
+      max_concurrent_runs: 1
 
       tasks:
         - task_key: extracting_files
@@ -52,4 +53,4 @@ resources:
           spec:
             environment_version: "4"
             dependencies:
-              - /Workspace/Users/tothxmarton@gmail.com/.bundle/rental_analytics/dev/artifacts/.internal/rental_analytics-0.1.0-py3-none-any.whl
+              - ./dist/rental_analytics-0.1.0-py3-none-any.whl

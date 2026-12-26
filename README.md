@@ -149,6 +149,51 @@ The Asset Bundle was successfully validated and deployed. The Python wheel was b
 
 A successful end-to-end execution was subsequently completed, with all seven tasks reporting success, including the final Parquet export.
 
+## Runbook
+
+### Prerequisites
+
+- Python 3.11 and Java 17 for running the local Spark tests.
+- Databricks CLI installed and authenticated to the intended workspace. Use a named CLI profile when working with more than one workspace.
+- A workspace identity with permission to deploy and run the bundle, create and write Unity Catalog schemas and volumes, and read the uploaded project data.
+- The `rental_analytics` catalog available to that identity. The ingestion notebook creates the `raw` schema and `source_files` volume; the identity needs permission to create these objects or they must be provisioned in advance.
+- The source archives under `data/` present in the bundle workspace at the paths expected by `00_extracting_files.ipynb`.
+
+### Run locally
+
+From the repository root, install the project and test dependencies and run the standard test suite:
+
+```bash
+python -m pip install -e '.[test]'
+pytest -q
+```
+
+GitHub Actions runs the same command on pushes and pull requests. Tests use the local PySpark runtime; they do not require a Databricks workspace.
+
+### Deploy and run in Databricks
+
+Select the CLI profile for the target workspace, then validate, deploy, and start the job:
+
+```bash
+databricks bundle validate -t dev
+databricks bundle deploy -t dev
+databricks bundle run -t dev rental_pipeline
+```
+
+The bundle job is configured with one concurrent run at a time. The extraction task creates a run ID and passes it to downstream tasks. Bronze, Silver, and Gold process that same ID, and Silver and Gold replace only rows for that run ID. Retrying a failed task therefore reuses the original job run’s source version without mixing rows from another ingestion. To rerun the full pipeline from the source archives, start a new bundle run; extraction will create a new run ID.
+
+### Monitor and recover
+
+Follow the Databricks job run page for task status and logs. The expected order is extraction, Bronze, the two Silver branches, the two Gold branches, then Parquet export. Investigate the first failed task before retrying downstream tasks.
+
+The Silver tasks fail the pipeline if a row has missing or out-of-range latitude or longitude. Correct or replace the source data before starting a new full run. Other Silver quality flags remain informational.
+
+The ingestion version table is `rental_analytics.raw.ingestion_versions`. Its `SUCCESS` status means the archive was copied and extracted successfully; it does not mean all downstream tasks completed. Bronze and downstream Delta tables retain `_run_id` lineage for tracing the job’s data.
+
+### Outputs
+
+The pipeline writes managed Delta tables under `rental_analytics.bronze`, `rental_analytics.silver`, and `rental_analytics.gold`. The final task also exports listing-level and postcode-average Parquet files using the existing export notebook. Its destination is derived from the notebook working directory; verify that destination is available and writable on the job compute before relying on the files outside Databricks.
+
 ## Limitations
 
 The datasets provide a useful basis for comparing rental revenue potential, but they are insufficient to establish the overall profitability of a property investment.

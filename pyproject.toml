@@ -7,5 +7,16 @@ name = "rental-analytics"
 version = "0.1.0"
 description = "Amsterdam rental market analytics"
 
+[project.optional-dependencies]
+test = [
+    "pytest>=8,<9",
+    "pyspark>=3.5,<4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"
+
 [tool.setuptools.packages.find]
 where = ["src"]
