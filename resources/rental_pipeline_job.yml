@@ -15,6 +15,12 @@ resources:
           notebook_task:
             notebook_path: ../notebooks/01_bronze_ingestion.ipynb
 
+        - task_key: bronze_post_codes
+          depends_on:
+            - task_key: bronze_ingestion
+          notebook_task:
+            notebook_path: ../notebooks/02b_bronze_post_codes.ipynb
+
         - task_key: silver_kamernet
           depends_on:
             - task_key: bronze_ingestion
@@ -24,6 +30,7 @@ resources:
         - task_key: silver_airbnb
           depends_on:
             - task_key: bronze_ingestion
+            - task_key: bronze_post_codes
           notebook_task:
             notebook_path: ../notebooks/03_silver_airbnb.ipynb
 

@@ -33,7 +33,7 @@ The project follows the Medallion Architecture:
 
 | Layer | Purpose |
 |---|---|
-| Bronze | Preserve the original source datasets and geographic reference data. |
+| Bronze | Preserve source archives in a Unity Catalog Volume and store ingested datasets, including normalized postcode geometry, as Delta tables. |
 | Silver | Clean, standardize and enrich the datasets, addressing data quality issues and making the two sources more comparable. |
 | Gold | Produce Amsterdam-specific, analysis-ready datasets for individual listings and aggregated revenue analysis. |
 
@@ -124,8 +124,9 @@ The job runs on Databricks Serverless Compute and orchestrates the pipeline thro
 |---|---|---|
 | File extraction | `00_extracting_files` | — |
 | Bronze ingestion | `01_bronze_ingestion` | File extraction |
+| Postcode Bronze normalization | `02b_bronze_post_codes` | Bronze ingestion |
 | Silver Kamernet | `02_silver_kamernet` | Bronze ingestion |
-| Silver Airbnb | `03_silver_airbnb` | Bronze ingestion |
+| Silver Airbnb | `03_silver_airbnb` | Bronze ingestion and postcode normalization |
 | Gold Kamernet | `04_gold_kamernet` | Silver Kamernet |
 | Gold Airbnb | `05_gold_airbnb` | Silver Airbnb |
 | Parquet export | `06_export_parquet` | Both Gold tasks |
@@ -147,7 +148,7 @@ databricks bundle run rental_pipeline
 
 The Asset Bundle was successfully validated and deployed. The Python wheel was built and uploaded, and the `rental_pipeline` job was created.
 
-A successful end-to-end execution was subsequently completed, with all seven tasks reporting success, including the final Parquet export.
+A previous end-to-end execution completed all seven tasks configured at that time. The postcode normalization task is now explicit in the job DAG and should be included in the next end-to-end run.
 
 ## Runbook
 
@@ -184,7 +185,7 @@ The bundle job is configured with one concurrent run at a time. The extraction t
 
 ### Monitor and recover
 
-Follow the Databricks job run page for task status and logs. The expected order is extraction, Bronze, the two Silver branches, the two Gold branches, then Parquet export. Investigate the first failed task before retrying downstream tasks.
+Follow the Databricks job run page for task status and logs. The expected order is extraction, Bronze ingestion, postcode normalization, the two Silver branches, the two Gold branches, then Parquet export. The postcode GeoJSON is kept in the versioned source Volume; only its normalized form is written to `rental_analytics.bronze.post_codes`. Investigate the first failed task before retrying downstream tasks.
 
 The Silver tasks fail the pipeline if a row has missing or out-of-range latitude or longitude. Correct or replace the source data before starting a new full run. Other Silver quality flags remain informational.
 
