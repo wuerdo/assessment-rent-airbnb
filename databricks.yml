@@ -1,0 +1,16 @@
+bundle:
+  name: rental_analytics
+
+include:
+  - resources/*.yml
+
+artifacts:
+  rental_analytics:
+    type: whl
+    path: .
+    build: python -m pip wheel . --no-deps --wheel-dir dist
+    
+targets:
+  dev:
+    mode: development
+    default: true

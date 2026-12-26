@@ -1,0 +1,889 @@
+{
+  "datasets": [
+    {
+      "name": "d3809919",
+      "displayName": "Rental Listings Combined Data from Kamernet and Airbnb",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\n    postal_code,\n    latitude,\n    longitude,\n    room_type,\n    bedrooms,\n    total_capacity,\n    potential_monthly_revenue_eur,\n    _run_id,\n    _ingested_at,\n    'kamernet' AS datasource\nFROM rental_analytics.gold.kamernet\n\nUNION ALL\n\nSELECT\n    postal_code,\n    latitude,\n    longitude,\n    room_type,\n    bedrooms,\n    total_capacity,\n    potential_monthly_revenue_eur,\n    _run_id,\n    _ingested_at,\n    'airbnb' AS datasource\nFROM rental_analytics.gold.airbnb",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ]
+      }
+    }
+  ],
+  "relationshipGraphs": [
+    {
+      "sources": [
+        {
+          "name": "Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb",
+          "datasetName": "d3809919"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "629e66d5",
+      "displayName": "Summary",
+      "layout": [
+        {
+          "widget": {
+            "name": "507f672d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "avg(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                      "expression": "AVG(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`potential_monthly_revenue_eur`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`datasource` IN ('airbnb')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Average Monthly Revenue - Airbnb</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "edf0da3d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__*)",
+                      "expression": "COUNT(STRUCT(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`*`))"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`datasource` IN ('airbnb')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Total number of listings - Airbnb</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__*)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "d49080ea",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "avg(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                      "expression": "AVG(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`potential_monthly_revenue_eur`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`datasource` IN ('kamernet')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Average Monthly Revenue - Kamernet</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "5660fd1d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__*)",
+                      "expression": "COUNT(STRUCT(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`*`))"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`datasource` IN ('kamernet')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Total number of listings - Kamernet</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__*)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "08f3674e",
+            "queries": [
+              {
+                "name": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_room_type",
+                "query": {
+                  "datasetName": "d3809919",
+                  "fields": [
+                    {
+                      "name": "room_type",
+                      "expression": "`room_type`"
+                    },
+                    {
+                      "name": "room_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Property type",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "room_type",
+                    "queryName": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_room_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "663ea0bb",
+            "queries": [
+              {
+                "name": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_bedrooms",
+                "query": {
+                  "datasetName": "d3809919",
+                  "fields": [
+                    {
+                      "name": "bedrooms",
+                      "expression": "`bedrooms`"
+                    },
+                    {
+                      "name": "bedrooms_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Bedrooms",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "bedrooms",
+                    "queryName": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_bedrooms"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "83527e98",
+            "queries": [
+              {
+                "name": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_postal_code",
+                "query": {
+                  "datasetName": "d3809919",
+                  "fields": [
+                    {
+                      "name": "postal_code",
+                      "expression": "`postal_code`"
+                    },
+                    {
+                      "name": "postal_code_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Postal code",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "postal_code",
+                    "queryName": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_postal_code"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "14350ad7",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "a54f768f",
+            "spec": {
+              "encodings": {
+                "fields": []
+              },
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "2b5eef08",
+      "displayName": "Analysis",
+      "layout": [
+        {
+          "widget": {
+            "name": "data-source",
+            "queries": [
+              {
+                "name": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_datasource",
+                "query": {
+                  "datasetName": "d3809919",
+                  "fields": [
+                    {
+                      "name": "datasource",
+                      "expression": "`datasource`"
+                    },
+                    {
+                      "name": "datasource_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Data Source",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "datasource",
+                    "queryName": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_datasource"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "potential-revenue-plot-eur",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur",
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`potential_monthly_revenue_eur`"
+                    },
+                    {
+                      "name": "Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__latitude",
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`latitude`"
+                    },
+                    {
+                      "name": "Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__longitude",
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`longitude`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Potential revenue plot (EUR)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__latitude"
+                  },
+                  "longitude": {
+                    "fieldName": "Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__longitude"
+                  }
+                },
+                "color": {
+                  "fieldName": "Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur",
+                  "displayName": "Revenue(EUR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 11
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly-revenue-distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "bin(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur, binWidth=600)",
+                      "expression": "BIN_FLOOR(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`potential_monthly_revenue_eur`, 600)"
+                    },
+                    {
+                      "name": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                      "expression": "COUNT(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`potential_monthly_revenue_eur`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Monthly Revenue Distirbution</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "histogram",
+              "encodings": {
+                "x": {
+                  "fieldName": "bin(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur, binWidth=600)",
+                  "displayName": "EUR",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                  "displayName": "Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "070ce115",
+            "queries": [
+              {
+                "name": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_room_type",
+                "query": {
+                  "datasetName": "d3809919",
+                  "fields": [
+                    {
+                      "name": "room_type",
+                      "expression": "`room_type`"
+                    },
+                    {
+                      "name": "room_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Property type",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "room_type",
+                    "queryName": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_room_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "b4c3875e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "avg(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                      "expression": "AVG(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`potential_monthly_revenue_eur`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`datasource` IN (`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`datasource`) OR TRUE"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Average Monthly Revenue</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__potential_monthly_revenue_eur)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "EUR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "93505707",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__*)",
+                      "expression": "COUNT(STRUCT(`Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb`.`*`))"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Total number of listings</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(Rental_Listings_Combined_Data_from_Kamernet_and_Airbnb__*)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "422b881d",
+            "queries": [
+              {
+                "name": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_bedrooms",
+                "query": {
+                  "datasetName": "d3809919",
+                  "fields": [
+                    {
+                      "name": "bedrooms",
+                      "expression": "`bedrooms`"
+                    },
+                    {
+                      "name": "bedrooms_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Bedrooms",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "bedrooms",
+                    "queryName": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_bedrooms"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "b579439d",
+            "queries": [
+              {
+                "name": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_postal_code",
+                "query": {
+                  "datasetName": "d3809919",
+                  "fields": [
+                    {
+                      "name": "postal_code",
+                      "expression": "`postal_code`"
+                    },
+                    {
+                      "name": "postal_code_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Postal code",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "postal_code",
+                    "queryName": "dashboards/01f2010243a91b7dab50a87356ce209c/datasets/2fbb7d1200e54032912ffcf06df158c9_postal_code"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
