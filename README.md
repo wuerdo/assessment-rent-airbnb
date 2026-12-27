@@ -133,23 +133,6 @@ The job runs on Databricks Serverless Compute and orchestrates the pipeline thro
 
 The Silver and Gold branches can execute independently, while the export task waits for both Gold transformations to finish.
 
-### Deployment commands
-
-```bash
-# Validate bundle configuration
-databricks bundle validate
-
-# Deploy job and artifacts
-databricks bundle deploy
-
-# Execute pipeline
-databricks bundle run rental_pipeline
-```
-
-The Asset Bundle was successfully validated and deployed. The Python wheel was built and uploaded, and the `rental_pipeline` job was created.
-
-A previous end-to-end execution completed all seven tasks configured at that time. The postcode normalization task is now explicit in the job DAG and should be included in the next end-to-end run.
-
 ## Runbook
 
 ### Prerequisites
@@ -168,8 +151,7 @@ From the repository root, install the project and test dependencies and run the 
 python -m pip install -e '.[test]'
 pytest -q
 ```
-
-GitHub Actions runs the same command on pushes and pull requests. Tests use the local PySpark runtime; they do not require a Databricks workspace.
+Tests use the local PySpark runtime; they do not require a Databricks workspace.
 
 ### Deploy and run in Databricks
 
@@ -193,7 +175,9 @@ The ingestion version table is `rental_analytics.raw.ingestion_versions`. Its `S
 
 ### Outputs
 
-The pipeline writes managed Delta tables under `rental_analytics.bronze`, `rental_analytics.silver`, and `rental_analytics.gold`. The final task also exports listing-level and postcode-average Parquet files using the existing export notebook. Its destination is derived from the notebook working directory; verify that destination is available and writable on the job compute before relying on the files outside Databricks.
+The pipeline writes managed Delta tables under `rental_analytics.bronze`, `rental_analytics.silver`, and `rental_analytics.gold`. The final task also exports listing-level and postcode-average Parquet files using the existing export notebook. Its destination is derived from the notebook working directory; verify that destination is available and writable on the job compute before relying on the files outside Databricks. Additionally, there's a two-page visualization with summary figures and an analysis page for looking listings of a specific postal code, bedroom count and property type combinations.
+
+![image_1798344886752.png](./image_1798344886752.png "image_1798344886752.png")
 
 ## Limitations
 

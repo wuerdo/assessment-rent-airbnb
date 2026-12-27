@@ -552,8 +552,8 @@
           "position": {
             "x": 0,
             "y": 5,
-            "width": 11,
-            "height": 11
+            "width": 6,
+            "height": 8
           }
         },
         {
@@ -612,10 +612,10 @@
             }
           },
           "position": {
-            "x": 0,
-            "y": 16,
-            "width": 11,
-            "height": 6
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 8
           }
         },
         {

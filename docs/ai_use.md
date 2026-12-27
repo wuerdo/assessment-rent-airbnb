@@ -32,5 +32,3 @@ AI also assisted in structuring project documentation and explaining the rationa
 AI-generated suggestions and code were reviewed and refined throughout development. Data transformations, assumptions and analytical decisions were evaluated against the actual datasets and project requirements.
 
 Responsibility for the final implementation, methodological choices and interpretation of results remained with the project author.
-
-AI served as an engineering and analytical assistant rather than an independent source of validated data or investment conclusions.
