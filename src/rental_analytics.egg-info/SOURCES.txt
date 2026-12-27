@@ -1,7 +1,6 @@
 LICENSE
 README.md
 pyproject.toml
-src/rental_analytics/New File 2026-12-26 06:01:01.py
 src/rental_analytics/__init__.py
 src/rental_analytics/airbnb.py
 src/rental_analytics/kamernet.py
