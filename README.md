@@ -141,8 +141,8 @@ The Silver and Gold branches can execute independently, while the export task wa
 
 - Python 3.11 and Java 17 for running the local Spark tests.
 - Databricks CLI installed and authenticated to the intended workspace. Use a named CLI profile when working with more than one workspace.
-- A workspace identity with permission to deploy and run the bundle, create and write Unity Catalog schemas and volumes, and read the uploaded project data.
-- The `rental_analytics` catalog available to that identity. The ingestion notebook creates the `raw` schema and `source_files` volume; the identity needs permission to create these objects or they must be provisioned in advance.
+- A workspace identity with permission to deploy and run the bundle, create the `rental_analytics` catalog, create and write Unity Catalog schemas and volumes, and read the uploaded project data. Catalog creation requires the `CREATE CATALOG` privilege on the metastore; if the identity lacks it, have an administrator create the catalog before running the job.
+- The extraction notebook creates the `rental_analytics` catalog when needed, then creates the `raw` schema and `source_files` volume. Downstream tasks create the `bronze`, `silver`, and `gold` schemas.
 - The source archives under `data/` present in the bundle workspace at the paths expected by `00_extracting_files.ipynb`.
 
 ### Run locally
