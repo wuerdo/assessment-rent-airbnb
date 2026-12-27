@@ -158,9 +158,9 @@ Tests use the local PySpark runtime; they do not require a Databricks workspace.
 Select the CLI profile for the target workspace, then validate, deploy, and start the job:
 
 ```bash
-databricks bundle validate -t dev
-databricks bundle deploy -t dev
-databricks bundle run -t dev rental_pipeline
+databricks bundle validate
+databricks bundle deploy
+databricks bundle run rental_pipeline
 ```
 
 The bundle job is configured with one concurrent run at a time. The extraction task creates a run ID and passes it to downstream tasks. Bronze, Silver, and Gold process that same ID, and each data table is fully overwritten with the current run’s output. The ingestion version table and versioned source archives remain available for lineage and recovery. Repairing a failed task reuses the original job run’s source version and overwrites that task’s output table. To rerun the full pipeline from the source archives, start a new bundle run; extraction will create a new run ID.
