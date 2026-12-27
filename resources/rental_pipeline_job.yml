@@ -15,37 +15,37 @@ resources:
           notebook_task:
             notebook_path: ../notebooks/01_bronze_ingestion.ipynb
 
-        - task_key: bronze_post_codes
+        - task_key: silver_post_codes
           depends_on:
             - task_key: bronze_ingestion
           notebook_task:
-            notebook_path: ../notebooks/02b_bronze_post_codes.ipynb
+            notebook_path: ../notebooks/02_silver_post_codes.ipynb
 
         - task_key: silver_kamernet
           depends_on:
             - task_key: bronze_ingestion
           notebook_task:
-            notebook_path: ../notebooks/02_silver_kamernet.ipynb
+            notebook_path: ../notebooks/03_silver_kamernet.ipynb
 
         - task_key: silver_airbnb
           depends_on:
             - task_key: bronze_ingestion
-            - task_key: bronze_post_codes
+            - task_key: silver_post_codes
           notebook_task:
-            notebook_path: ../notebooks/03_silver_airbnb.ipynb
+            notebook_path: ../notebooks/04_silver_airbnb.ipynb
 
         - task_key: gold_kamernet
           depends_on:
             - task_key: silver_kamernet
           notebook_task:
-            notebook_path: ../notebooks/04_gold_kamernet.ipynb
+            notebook_path: ../notebooks/05_gold_kamernet.ipynb
           environment_key: rental_environment
 
         - task_key: gold_airbnb
           depends_on:
             - task_key: silver_airbnb
           notebook_task:
-            notebook_path: ../notebooks/05_gold_airbnb.ipynb
+            notebook_path: ../notebooks/06_gold_airbnb.ipynb
           environment_key: rental_environment
 
         - task_key: export_parquet
@@ -53,7 +53,7 @@ resources:
             - task_key: gold_kamernet
             - task_key: gold_airbnb
           notebook_task:
-            notebook_path: ../notebooks/06_export_parquet.ipynb
+            notebook_path: ../notebooks/07_export_parquet.ipynb
 
       environments:
         - environment_key: rental_environment

@@ -46,11 +46,6 @@ def test_airbnb_gold_transformation():
     assert rows["1013CD"].room_type == "Private room"
     assert rows["1014EF"].room_type == "Shared room"
 
-    # Monthly revenue = daily revenue * 30
-    assert rows["1012AB"].potential_monthly_revenue_eur == 3000.0
-    assert rows["1013CD"].potential_monthly_revenue_eur == 1800.0
-    assert rows["1014EF"].potential_monthly_revenue_eur == 900.0
-
     # Capacity and bedrooms
     assert rows["1012AB"].total_capacity == 4
     assert rows["1012AB"].bedrooms == 2
@@ -98,3 +93,53 @@ def test_airbnb_gold_output_columns():
     ]
 
     assert result.columns == expected_columns
+
+
+def test_airbnb_gold_renames_columns_and_preserves_values():
+    spark = get_spark_session()
+    df = spark.createDataFrame(
+        [
+            ("Amsterdam", "1012AB", 52.0, 4.9, "Entire home/apt", 4, 2, "airbnb", 100.0, "run1", "2026-01-01"),
+        ],
+        [
+            "city", "postalCode", "latitude", "longitude", "room_type",
+            "accommodates", "bedrooms", "_source", "potentialDailyRevenueEUR",
+            "_run_id", "_ingested_at",
+        ],
+    )
+
+    result = create_airbnb_gold(df)
+    row = result.first()
+
+    assert "postalCode" not in result.columns
+    assert "postal_code" in result.columns
+    assert row.postal_code == "1012AB"
+    assert "accommodates" not in result.columns
+    assert "total_capacity" in result.columns
+    assert row.total_capacity == 4
+    assert "_source" not in result.columns
+    assert "source" in result.columns
+    assert row.source == "airbnb"
+
+
+def test_airbnb_gold_converts_daily_revenue_to_monthly():
+    spark = get_spark_session()
+    df = spark.createDataFrame(
+        [
+            ("Amsterdam", "1012AB", 52.0, 4.9, "Entire home/apt", 4, 2, "airbnb", 100.0, "run1", "2026-01-01"),
+            ("Amsterdam", "1013CD", 52.1, 4.8, "Private room", 2, 1, "airbnb", 60.0, "run1", "2026-01-01"),
+            ("Amsterdam", "1014EF", 52.2, 4.7, "Shared room", 3, 1, "airbnb", 0.0, "run1", "2026-01-01"),
+        ],
+        [
+            "city", "postalCode", "latitude", "longitude", "room_type",
+            "accommodates", "bedrooms", "_source", "potentialDailyRevenueEUR",
+            "_run_id", "_ingested_at",
+        ],
+    )
+
+    revenues = [
+        row.potential_monthly_revenue_eur
+        for row in create_airbnb_gold(df).collect()
+    ]
+
+    assert sorted(revenues) == [0.0, 1800.0, 3000.0]

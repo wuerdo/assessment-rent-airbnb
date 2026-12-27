@@ -33,8 +33,8 @@ The project follows the Medallion Architecture:
 
 | Layer | Purpose |
 |---|---|
-| Bronze | Preserve source archives in a Unity Catalog Volume and store ingested datasets, including normalized postcode geometry, as Delta tables. |
-| Silver | Clean, standardize and enrich the datasets, addressing data quality issues and making the two sources more comparable. |
+| Bronze | Preserve source archives in a Unity Catalog Volume and store ingested datasets as Delta tables. |
+| Silver | Normalize postcode geometry, clean and standardize listings, and enrich datasets for analysis. |
 | Gold | Produce Amsterdam-specific, analysis-ready datasets for individual listings and aggregated revenue analysis. |
 
 Airbnb listings required geographic enrichment using `post_codes.geojson`. Listing coordinates were used to determine the corresponding Dutch postcodes.
@@ -124,12 +124,12 @@ The job runs on Databricks Serverless Compute and orchestrates the pipeline thro
 |---|---|---|
 | File extraction | `00_extracting_files` | — |
 | Bronze ingestion | `01_bronze_ingestion` | File extraction |
-| Postcode Bronze normalization | `02b_bronze_post_codes` | Bronze ingestion |
-| Silver Kamernet | `02_silver_kamernet` | Bronze ingestion |
-| Silver Airbnb | `03_silver_airbnb` | Bronze ingestion and postcode normalization |
-| Gold Kamernet | `04_gold_kamernet` | Silver Kamernet |
-| Gold Airbnb | `05_gold_airbnb` | Silver Airbnb |
-| Parquet export | `06_export_parquet` | Both Gold tasks |
+| Postcode Silver normalization | `02_silver_post_codes` | Bronze ingestion |
+| Silver Kamernet | `03_silver_kamernet` | Bronze ingestion |
+| Silver Airbnb | `04_silver_airbnb` | Bronze ingestion and Silver postcode normalization |
+| Gold Kamernet | `05_gold_kamernet` | Silver Kamernet |
+| Gold Airbnb | `06_gold_airbnb` | Silver Airbnb |
+| Parquet export | `07_export_parquet` | Both Gold tasks |
 
 The Silver and Gold branches can execute independently, while the export task waits for both Gold transformations to finish.
 
@@ -181,15 +181,15 @@ databricks bundle deploy -t dev
 databricks bundle run -t dev rental_pipeline
 ```
 
-The bundle job is configured with one concurrent run at a time. The extraction task creates a run ID and passes it to downstream tasks. Bronze, Silver, and Gold process that same ID, and Silver and Gold replace only rows for that run ID. Retrying a failed task therefore reuses the original job run’s source version without mixing rows from another ingestion. To rerun the full pipeline from the source archives, start a new bundle run; extraction will create a new run ID.
+The bundle job is configured with one concurrent run at a time. The extraction task creates a run ID and passes it to downstream tasks. Bronze, Silver, and Gold process that same ID, and each data table is fully overwritten with the current run’s output. The ingestion version table and versioned source archives remain available for lineage and recovery. Repairing a failed task reuses the original job run’s source version and overwrites that task’s output table. To rerun the full pipeline from the source archives, start a new bundle run; extraction will create a new run ID.
 
 ### Monitor and recover
 
-Follow the Databricks job run page for task status and logs. The expected order is extraction, Bronze ingestion, postcode normalization, the two Silver branches, the two Gold branches, then Parquet export. The postcode GeoJSON is kept in the versioned source Volume; only its normalized form is written to `rental_analytics.bronze.post_codes`. Investigate the first failed task before retrying downstream tasks.
+Follow the Databricks job run page for task status and logs. The expected order is extraction, Bronze ingestion, the three Silver tasks, the two Gold tasks, then Parquet export. The postcode GeoJSON is kept in the versioned source Volume; its normalized form is written to `rental_analytics.silver.post_codes`. Investigate the first failed task before retrying downstream tasks.
 
 The Silver tasks fail the pipeline if a row has missing or out-of-range latitude or longitude. Correct or replace the source data before starting a new full run. Other Silver quality flags remain informational.
 
-The ingestion version table is `rental_analytics.raw.ingestion_versions`. Its `SUCCESS` status means the archive was copied and extracted successfully; it does not mean all downstream tasks completed. Bronze and downstream Delta tables retain `_run_id` lineage for tracing the job’s data.
+The ingestion version table is `rental_analytics.raw.ingestion_versions`. Its `SUCCESS` status means the archive was copied and extracted successfully; it does not mean all downstream tasks completed. Bronze and downstream Delta tables retain `_run_id` lineage for the current table contents; historical source files and extraction records remain in the raw Volume and ingestion version table.
 
 ### Outputs
 
