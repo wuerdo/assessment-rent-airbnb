@@ -47,7 +47,9 @@ Kamernet already contained postcode information.
 assessment-rent-airbnb/
 ├── data/                  # Source datasets
 ├── docs/                  # Dataset and methodology documentation
-├── notebooks/             # Databricks pipeline and exploration notebooks
+├── notebooks/             # Databricks pipeline notebooks
+├── scratch/               # Exploratory notebooks
+├── visualization/         # Visualization assets
 ├── resources/
 │   └── rental_pipeline_job.yml
 ├── src/
@@ -162,6 +164,8 @@ databricks bundle validate
 databricks bundle deploy
 databricks bundle run rental_pipeline
 ```
+
+The bundle also deploys the `Amsterdam Rental` AI/BI dashboard from `visualization/Amsterdam Rental.lvdash.json`. Dashboard viewers need permission to query the referenced Gold tables, and the dashboard must be connected to a SQL warehouse in the workspace.
 
 The bundle job is configured with one concurrent run at a time. The extraction task creates a run ID and passes it to downstream tasks. Bronze, Silver, and Gold process that same ID, and each data table is fully overwritten with the current run’s output. The ingestion version table and versioned source archives remain available for lineage and recovery. Repairing a failed task reuses the original job run’s source version and overwrites that task’s output table. To rerun the full pipeline from the source archives, start a new bundle run; extraction will create a new run ID.
 

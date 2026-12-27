@@ -1,0 +1,5 @@
+resources:
+  dashboards:
+    rental_dashboard:
+      display_name: Amsterdam Rental
+      file_path: ../visualization/Amsterdam Rental.lvdash.json
