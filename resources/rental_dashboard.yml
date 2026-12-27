@@ -3,3 +3,4 @@ resources:
     rental_dashboard:
       display_name: Amsterdam Rental
       file_path: ../visualization/Amsterdam Rental.lvdash.json
+      warehouse_id: ${var.warehouse_id}

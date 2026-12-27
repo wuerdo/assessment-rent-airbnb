@@ -9,6 +9,10 @@ artifacts:
     type: whl
     path: .
     build: python -m pip wheel . --no-deps --wheel-dir dist
+
+variables:
+  warehouse_id:
+    description: SQL warehouse ID used by the Amsterdam Rental dashboard
     
 targets:
   dev:

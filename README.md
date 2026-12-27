@@ -150,20 +150,30 @@ The Silver and Gold branches can execute independently, while the export task wa
 From the repository root, install the project and test dependencies and run the standard test suite:
 
 ```bash
+python -m pip install pytest
 python -m pip install -e '.[test]'
-pytest -q
+python -m pytest -q
 ```
 Tests use the local PySpark runtime; they do not require a Databricks workspace.
 
-### Deploy and run in Databricks
-
-Select the CLI profile for the target workspace, then validate, deploy, and start the job:
+When running the tests from Databricks Workspace Files, run them from the project root with local Spark bound to loopback. Disabling bytecode and pytest cache writes also avoids cache directory errors in Workspace Files:
 
 ```bash
+SPARK_LOCAL_IP=127.0.0.1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider --assert=plain
+```
+
+### Deploy and run in Databricks
+
+Select the CLI profile for the target workspace. Set `warehouse_id` to the ID of a SQL warehouse that dashboard viewers can use, then validate, deploy, and start the job:
+
+```bash
+export BUNDLE_VAR_warehouse_id="<sql-warehouse-id>"
 databricks bundle validate
 databricks bundle deploy
 databricks bundle run rental_pipeline
 ```
+
+Find the warehouse ID in the SQL Warehouses page in the Databricks workspace. The same variable must be available when running each bundle command.
 
 The bundle also deploys the `Amsterdam Rental` AI/BI dashboard from `visualization/Amsterdam Rental.lvdash.json`. Dashboard viewers need permission to query the referenced Gold tables, and the dashboard must be connected to a SQL warehouse in the workspace.
 
